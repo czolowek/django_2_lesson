@@ -1,30 +1,21 @@
-# server.py
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 class SimpleServer(BaseHTTPRequestHandler):
-    def __init__(self, *args, **kwargs):
-        self.html_template = None
-        self.data = {}
-        super().__init__(*args, **kwargs)
+    routes = {}
 
     def do_GET(self):
-        if self.path == "/":
-            html = self.html_template.format(**self.data)
+        if self.path in self.routes:
+            html, mime = self.routes[self.path]
             self.send_response(200)
-            self.send_header("Content-type", "text/html; charset=utf-8")
+            self.send_header("Content-type", mime)
             self.end_headers()
             self.wfile.write(html.encode("utf-8"))
         else:
             self.send_response(404)
             self.end_headers()
 
-def run_server(host: str, port: int, html_template: str, data: dict):
-    def handler(*args, **kwargs):
-        srv = SimpleServer(*args, **kwargs)
-        srv.html_template = html_template
-        srv.data = data
-        return srv
-
-    server = HTTPServer((host, port), handler)
+def run_server(host, port, routes):
+    handler = SimpleServer
+    handler.routes = routes
     print(f"Сервер запущено: http://{host}:{port}")
-    server.serve_forever()
+    HTTPServer((host, port), handler).serve_forever()

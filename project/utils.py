@@ -1,4 +1,3 @@
-# utils.py
 import datetime
 
 def calculate_age(birth_date_str: str) -> int:
